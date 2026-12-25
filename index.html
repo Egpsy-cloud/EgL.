@@ -18,9 +18,7 @@ h2{font:600 1.1rem Unbounded,sans-serif}
 .ring{flex:none;width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center}
 .ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--violet),var(--white),var(--violet),#000,var(--violet));animation:spin 4s linear infinite}
 .ring img,.ring span{position:relative;width:102px;height:102px;border-radius:50%;object-fit:cover;background:var(--card);display:grid;place-items:center;font:600 2.4rem Unbounded}
-.stats{display:flex;gap:32px}.stats b{display:block;font-size:1.4rem}
 .bio{margin:20px 0;white-space:pre-line}
-nav{display:grid;grid-template-columns:repeat(6,auto);border-bottom:1px solid #362050}
 nav button{background:none;border:0;border-bottom:3px solid transparent;color:#b7a9c9;padding:12px 0;font:600 1rem Figtree;cursor:pointer;transition:.25s}
 nav button.on{color:var(--white);border-color:var(--violet)}
 .file{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #362050;animation:in .4s both}
@@ -30,30 +28,30 @@ nav button.on{color:var(--white);border-color:var(--violet)}
 .empty{text-align:center;padding:60px 0}
 form.box{background:var(--card);border:1px solid #362050;border-radius:20px;padding:20px;margin:20px 0;display:grid;gap:12px}
 label{display:grid;gap:4px}
-input,select,textarea{width:100%;background:#000;color:#fff;border:1px solid #4b2b73;border-radius:10px;padding:11px;font:inherit}
+input,select{width:100%;background:#000;color:#fff;border:1px solid #4b2b73;border-radius:10px;padding:11px;font:inherit}
 :focus-visible{outline:2px solid var(--white);outline-offset:2px}
 .msg{background:var(--white);color:#000;border-radius:12px;padding:12px;animation:in .4s}
-footer{text-align:center;padding:40px 0}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .cover{width:64px;height:64px;flex:none;border-radius:14px;object-fit:cover;background:var(--card);display:grid;place-items:center;font-size:1.8rem}
 .file>.info{flex:1}
 .file.premium{border:2px solid #38bdf8;border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(110deg,#06243d,#150a24 40%,#0b4a75 50%,#150a24 60%);background-size:300% 100%;animation:in .4s both,shine 4s linear infinite;box-shadow:0 0 20px #38bdf866}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 nav button[data-t=premium]{color:#38bdf8}
 s{color:#b7a9c9;margin-right:6px}.off{background:#38bdf8;color:#000;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:600}
-</style>
-<style>[hidden]{display:none!important}nav{display:flex;overflow-x:auto;gap:14px}nav button{white-space:nowrap}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row input,.row select{flex:1;width:auto}.chat{height:50vh;overflow-y:auto;background:var(--card);border-radius:16px;padding:12px}.chat p{overflow-wrap:anywhere;margin-bottom:8px}</style></head><body><main>
+[hidden]{display:none!important}
+nav{display:flex;overflow-x:auto;gap:14px;border-bottom:1px solid #362050}nav button{white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row input,.row select{flex:1;width:auto}
+.chat{height:50vh;overflow-y:auto;background:var(--card);border-radius:16px;padding:12px}.chat p{overflow-wrap:anywhere;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body><main>
 <div class="row" id="top"></div><p class="msg" id="note" role="status" hidden></p><div id="app"></div></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword as signUp,signInWithEmailAndPassword as signIn,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getDatabase,ref,get,set,update,push,remove,onValue,query,limitToLast} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-// PASTE your Realtime Database URL here (Firebase console > Realtime Database)
-const DB_URL="";
+const DB_URL="https://egsk-5dd32-default-rtdb.europe-west1.firebasedatabase.app";
 const $=s=>document.querySelector(s),app=$('#app'),top_=$('#top');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const say=t=>{const n=$('#note');n.textContent=t;n.hidden=!t;scrollTo(0,0)};
-if(!DB_URL){say('Setup needed: paste your Realtime Database URL into DB_URL.');throw 0}
 const fb=initializeApp({apiKey:"AIzaSyB-zA_JOPc8mxokZ3VSkqUfb0WTPaPFuXg",authDomain:"egsk-5dd32.firebaseapp.com",projectId:"egsk-5dd32",appId:"1:796512298412:web:bf64d9ad82f177ac018609",databaseURL:DB_URL});
 const auth=getAuth(fb),db=getDatabase(fb),R=p=>ref(db,p),val=async p=>(await get(R(p))).val();
 const T={all:'All',mod:'Mod',script:'Script',apk:'APK',exe:'EXE',premium:'💎 Premium'};
@@ -66,15 +64,16 @@ const tick=`<svg viewBox="0 0 24 24" width="24" height="24" aria-label="Verified
 function pic(file){return new Promise((ok,no)=>{if(!file||!file.size)return ok('');const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,256,256);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=r.result};r.readAsDataURL(file)})}
 
 onAuthStateChanged(auth,async u=>{
-  clear();me=u?u.email.split('@')[0]:'';
-  if(me){await set(R('users/'+me),true);admin=!!(await val('admins/'+me))}else admin=false;
+  clear();me=u?u.email.split('@')[0]:'';admin=false;
+  try{if(me){await set(R('users/'+me),true);admin=!!(await val('admins/'+me))}}catch{}
   go('home');
 });
 async function go(v,arg){
   clear();say('');
   top_.innerHTML=btn('home','Home')+(me?btn('friends','Friends')+btn('groups','Groups')+(admin?btn('admin','Admin panel'):'')+btn('out','Log out'):btn('login','Log in / Sign up'));
   if(v==='home'){
-    site=(await val('site'))||{};list=Object.entries((await val('listings'))||{}).reverse();home();
+    try{site=(await val('site'))||{};list=Object.entries((await val('listings'))||{}).reverse()}catch{say('Database rules are not published yet.')}
+    home();
   }
   if(v==='login')app.innerHTML=`<form class="box" id="auth"><h2>Welcome</h2>${inp('u','Username (a-z, 0-9, _)')}${inp('p','Password (6+ characters)','password')}<button class="btn" name="m" value="in">Log in</button><button class="btn" name="m" value="up">Sign up</button></form>`;
   if(v==='friends'){
@@ -114,7 +113,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.t){tab=b.dataset.t;return home()}
   const {a,d}=b.dataset;
   try{
-    if(['home','login','friends','groups','admin','dm','group'].includes(a))return go(a,d);
+    if(['home','login','friends','groups','admin','dm','group'].includes(a))return await go(a,d);
     if(a==='out')return signOut(auth);
     if(a==='accept')await update(R(),{[`friends/${me}/${d}`]:true,[`friends/${d}/${me}`]:true,[`requests/${me}/${d}`]:null});
     if(a==='deny')await remove(R(`requests/${me}/${d}`));
@@ -152,6 +151,6 @@ document.addEventListener('submit',async e=>{
       const img=await pic(x.img);
       await set(R('site'),{name:x.name,bio:x.bio,buy:x.buy.trim(),avatar:img||site.avatar||''});await go('home');
     }
-  }catch(err){say(err.code==='auth/email-already-in-use'?'That username is taken.':err.code==='auth/invalid-credential'?'Wrong username or password.':err.code==='auth/weak-password'?'Password needs 6+ characters.':'That did not work. Try again.')}
+  }catch(err){say(err.code==='auth/email-already-in-use'?'That username is taken.':err.code==='auth/invalid-credential'?'Wrong username or password.':err.code==='auth/weak-password'?'Password needs 6+ characters.':err.code==='auth/operation-not-allowed'?'Email/Password sign-in is not enabled.':'That did not work. Try again.')}
 });
 </script></body></html>
